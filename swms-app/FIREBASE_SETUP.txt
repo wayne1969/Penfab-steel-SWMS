@@ -1,0 +1,92 @@
+# PENFAB SWMS — Cloud Setup Guide
+# ═══════════════════════════════════════════════════════════════
+
+Follow these steps ONCE to connect your app to Firebase cloud storage.
+After this, every SWMS you save will be stored online and accessible from any device.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 1 — Create a Free Firebase Account
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Go to: https://firebase.google.com
+2. Click "Get started" → sign in with a Google account
+3. Click "Create a project"
+4. Name it: penfab-swms
+5. Disable Google Analytics (not needed) → click "Create project"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 2 — Create a Firestore Database
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. In your Firebase project, click "Firestore Database" in the left menu
+2. Click "Create database"
+3. Choose "Start in test mode" (gives 30 days free access — we'll secure it later)
+4. Select your region: australia-southeast1 (Sydney)
+5. Click "Done"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 3 — Get Your App Config Keys
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Click the gear icon ⚙ → "Project settings"
+2. Scroll down to "Your apps"
+3. Click the "</>" (web) icon
+4. Register app with nickname: penfab-swms-web
+5. Copy the firebaseConfig object shown — it will look like:
+
+   const firebaseConfig = {
+     apiKey: "AIzaSy...",
+     authDomain: "penfab-swms.firebaseapp.com",
+     projectId: "penfab-swms",
+     storageBucket: "penfab-swms.appspot.com",
+     messagingSenderId: "123456789",
+     appId: "1:123456789:web:abcdef"
+   };
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 4 — Add Your Keys to the App
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. In your swms-app folder, create a file named exactly: .env.local
+2. Copy the contents of .env.example into it
+3. Fill in your Firebase values:
+
+   REACT_APP_FIREBASE_API_KEY=AIzaSy...
+   REACT_APP_FIREBASE_AUTH_DOMAIN=penfab-swms.firebaseapp.com
+   REACT_APP_FIREBASE_PROJECT_ID=penfab-swms
+   REACT_APP_FIREBASE_STORAGE_BUCKET=penfab-swms.appspot.com
+   REACT_APP_FIREBASE_MESSAGING_SENDER_ID=123456789
+   REACT_APP_FIREBASE_APP_ID=1:123456789:web:abcdef
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 5 — Add Environment Variables to Vercel
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+So the live app can connect to Firebase:
+1. Go to vercel.com → your project → Settings → Environment Variables
+2. Add each variable from .env.local one by one
+3. Click "Redeploy" → your live app now saves to the cloud!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 6 — Secure the Database (Important!)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+After testing works, update the Firestore security rules:
+1. Firebase Console → Firestore → Rules tab
+2. Replace the rules with:
+
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /swms/{document=**} {
+         allow read, write: if true;  // Open to all (internal use only)
+       }
+     }
+   }
+
+3. Click "Publish"
+
+NOTE: This keeps data accessible to your team without requiring logins.
+If you want password protection added later, just ask!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FREE TIER LIMITS (Firebase Spark plan)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- 1GB storage (thousands of SWMS records)
+- 50,000 reads/day
+- 20,000 writes/day
+- Cost: $0 forever for this usage level
